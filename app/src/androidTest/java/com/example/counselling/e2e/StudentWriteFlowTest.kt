@@ -13,6 +13,7 @@ import com.example.counselling.support.TestAccounts
 import com.example.counselling.support.assertTextVisible
 import com.example.counselling.support.awaitAnyText
 import com.example.counselling.support.awaitEnabled
+import com.example.counselling.support.awaitGone
 import com.example.counselling.support.awaitNewTextMatching
 import com.example.counselling.support.awaitText
 import com.example.counselling.support.clickTab
@@ -156,14 +157,23 @@ class StudentWriteFlowTest {
         rule.assertTextVisible("Passwords do not match.")
     }
 
-    /** Saves the profile unchanged, then opens and cancels the deactivate dialog. */
+    /** Michael has an upcoming appointment, so deactivation is blocked; the
+     * new demo student has none, so the dialog can still be opened and cancelled. */
     @Test
-    fun profile_savesDetailsAndDeactivationCanBeCancelled() {
+    fun profile_deactivationGuardAndCancellation() {
         rule.clickTab("Profile")
         rule.awaitText("Save profile")
 
         rule.tapAndAwait("Save profile", "Profile updated.")
 
+        rule.tap("Deactivate account")
+        rule.awaitText("Cancel your 1 upcoming appointment before deactivating your account.")
+        rule.assertTextVisible("Sign out")
+
+        rule.signIn(TestAccounts.DEMO_STUDENT_EMAIL, TestAccounts.PASSWORD)
+        rule.awaitGone("Welcome, Demo.", timeout = 20_000)
+        rule.clickTab("Profile")
+        rule.awaitText("Deactivate account")
         rule.tap("Deactivate account")
         rule.awaitText("Deactivate account?")
         rule.tapLast("Cancel")

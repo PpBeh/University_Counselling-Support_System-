@@ -9,6 +9,9 @@ object TestAccounts {
     const val STUDENT_EMAIL = "michaelgoh0831@gmail.com"
     const val STUDENT_NAME = "Michael Goh"
 
+    const val DEMO_STUDENT_EMAIL = "demo.student2026@university.edu.my"
+    const val DEMO_STUDENT_NAME = "Demo Student"
+
     const val COUNSELLOR_EMAIL = "counsellor.daniel@university.edu.my"
     const val COUNSELLOR_NAME = "Mr. Daniel Lim"
 
