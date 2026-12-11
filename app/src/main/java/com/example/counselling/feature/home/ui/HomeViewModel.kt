@@ -25,6 +25,9 @@ data class HomeUiState(
     val adminStats: AdminDashboardStats? = null,
     val isLoadingStats: Boolean = false,
     val statsError: String? = null,
+    // Appointment equality is id-only; keep a version so status-only changes
+    // still emit through StateFlow and update the next-session card.
+    val contentVersion: Long = 0,
 )
 
 // OOP: Inheritance - this ViewModel extends BaseViewModel and reuses its shared UiMessage channel.
@@ -61,6 +64,7 @@ class HomeViewModel(
                             isLoading = false,
                             error = null,
                             appointments = appointments,
+                            contentVersion = it.contentVersion + 1,
                         )
                     }
                 }

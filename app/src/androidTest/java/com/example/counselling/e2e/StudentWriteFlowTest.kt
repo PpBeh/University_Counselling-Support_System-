@@ -98,6 +98,34 @@ class StudentWriteFlowTest {
     }
 
     @Test
+    fun appointmentCancel_updatesTheListWithoutManualRefresh() {
+        rule.signIn(TestAccounts.DEMO_STUDENT_EMAIL, TestAccounts.PASSWORD)
+        rule.awaitGone("Welcome, Demo.", timeout = 20_000)
+        rule.clickTab("Sessions")
+        rule.awaitText("Your sessions")
+
+        rule.tapBottomEndFab()
+        rule.awaitText("What would you like support with?")
+        rule.tap("Stress")
+        rule.tapAndAwait("Continue", "Best matches", substring = true)
+        rule.tap("Best match")
+        rule.tapAndAwait("Continue", "Available times")
+        if (rule.pickAnyFreeTimeSlot() == null) return
+        rule.awaitEnabled("Confirm appointment")
+        rule.tapAndAwait("Confirm appointment", "Appointment confirmed")
+        rule.tapAndAwait("View my appointments", "Your sessions")
+
+        rule.invokeClick("Cancel")
+        rule.awaitText("Cancel appointment?")
+        rule.tapLast("Cancel appointment")
+        rule.awaitText("Appointment cancelled.")
+
+        // Regression: the cancelled card must disappear from Upcoming without
+        // a pull-to-refresh, because Appointment equality is id-only.
+        rule.awaitText("No upcoming sessions")
+    }
+
+    @Test
     fun enquiry_submitsLinkedQuestionAndWithdrawsIt() {
         rule.clickTab("Enquiries")
         rule.awaitText("Your enquiries")

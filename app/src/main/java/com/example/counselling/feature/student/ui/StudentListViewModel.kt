@@ -20,6 +20,8 @@ data class StudentListUiState(
     val error: String? = null,
     val query: String = "",
     val students: List<Student> = emptyList(),
+    // Student/User equality is id-only, so a profile-only change would not emit.
+    val contentVersion: Long = 0,
 )
 
 // OOP: Inheritance - this ViewModel extends BaseViewModel and reuses its shared UiMessage channel.
@@ -60,6 +62,7 @@ class StudentListViewModel(
                             isRefreshing = false,
                             students = students,
                             error = null,
+                            contentVersion = it.contentVersion + 1,
                         )
                     }
                 }

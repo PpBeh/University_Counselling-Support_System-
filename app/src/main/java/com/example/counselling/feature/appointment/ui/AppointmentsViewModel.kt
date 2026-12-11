@@ -34,6 +34,9 @@ data class AppointmentsUiState(
     val isSubmittingFeedback: Boolean = false,
     val deletingFeedbackId: String? = null,
     val error: String? = null,
+    // Appointment equality is id-only, so a status/time-only change would make
+    // this data class compare equal and StateFlow would suppress the emission.
+    val contentVersion: Long = 0,
 )
 
 // OOP: Inheritance - this ViewModel extends BaseViewModel and reuses its shared UiMessage channel.
@@ -71,6 +74,7 @@ class AppointmentsViewModel(
                             isRefreshing = false,
                             error = null,
                             appointments = appointments,
+                            contentVersion = it.contentVersion + 1,
                         )
                     }
                     feedbackRepository?.let { loadFeedback(it) }
@@ -276,7 +280,10 @@ class AppointmentsViewModel(
             result.onSuccess {
                 if (optimistic != null) {
                     _uiState.update { state ->
-                        state.copy(appointments = optimistic(state.appointments))
+                        state.copy(
+                            appointments = optimistic(state.appointments),
+                            contentVersion = state.contentVersion + 1,
+                        )
                     }
                 }
                 postSuccess(successMessage)

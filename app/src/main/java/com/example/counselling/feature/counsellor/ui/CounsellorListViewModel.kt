@@ -21,6 +21,8 @@ data class CounsellorListUiState(
     val query: String = "",
     val specialisation: String = "All",
     val availableThisWeekOnly: Boolean = false,
+    // Counsellor/User equality is id-only, so edited details need a version bump.
+    val contentVersion: Long = 0,
 )
 
 // OOP: Inheritance - this ViewModel extends BaseViewModel and reuses its shared UiMessage channel.
@@ -64,6 +66,7 @@ class CounsellorListViewModel(
                             isRefreshing = false,
                             counsellors = counsellors,
                             error = null,
+                            contentVersion = it.contentVersion + 1,
                         )
                     }
                 }
